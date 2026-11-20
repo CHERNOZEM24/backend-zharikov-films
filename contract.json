@@ -26,6 +26,16 @@
   "violate": { "method": "POST", "path": "/api/movies/{id}/ratings", "body": { "viewer": "Иванов", "score": 5 } },
   "expect_status": 409
 },
-"stats_path": "/api/movies/stats"
+"stats_path": "/api/movies/stats",
+
+"auth": {
+  "scheme": "basic",
+  "register_path": "/auth/register",
+  "me_path": "/auth/me",
+  "login_field": "username",
+  "password_field": "password",
+  "owner_field": "owner_id"
 }
+}
+
 

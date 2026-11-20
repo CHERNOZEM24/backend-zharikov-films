@@ -5,6 +5,7 @@ class MovieSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=50)
     year = serializers.IntegerField(min_value=1900, max_value=2100)
     genre = serializers.CharField(max_length=100)
+    owner_id = serializers.IntegerField(read_only=True)
 
 class ListQuerySerializer(serializers.Serializer):
     limit = serializers.IntegerField(min_value=1, max_value=100, default=10)

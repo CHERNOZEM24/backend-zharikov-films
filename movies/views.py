@@ -32,7 +32,7 @@ class MovieList(APIView):
     def post(self, request):
         serializer = MovieSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        movie = Movie.objects.create(**serializer.validated_data)
+        movie = Movie.objects.create(owner=request.user, **serializer.validated_data)      
         return Response(MovieSerializer(movie).data, status=201)
 
 def find_movie(movie_id):
@@ -57,6 +57,7 @@ class MovieMethods(APIView):
         movie = find_movie(movie_id)
         if movie is None:
             return not_found()
+        self.check_object_permissions(request, movie)
         serializer = MovieSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         for field, value in serializer.validated_data.items():
@@ -69,6 +70,7 @@ class MovieMethods(APIView):
         movie = find_movie(movie_id)
         if movie is None:
             return not_found()
+        self.check_object_permissions(request, movie)
         movie.delete()
         return Response(status=204)
 
