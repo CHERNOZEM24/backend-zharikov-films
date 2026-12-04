@@ -1,11 +1,11 @@
 from django.contrib import admin
 from django.urls import path
-from movies.views import health, MovieList, MovieMethods, RatingList, MovieStats
+from movies.views import health, MovieList, MovieMethods, RatingList, MovieStats, index
 from drf_spectacular.views import SpectacularJSONAPIView, SpectacularSwaggerView
 from movies.auth import Register, Me
 
-
 urlpatterns = [
+    path("", index),
     path('admin/', admin.site.urls),
     path('health', health),
     path('api/movies', MovieList.as_view()),

@@ -35,7 +35,10 @@
   "login_field": "username",
   "password_field": "password",
   "owner_field": "owner_id"
-}
+},
+
+"frontend_url": "http://localhost:8000/"
+
 }
 
 

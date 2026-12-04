@@ -87,3 +87,26 @@ GET {{base}}/api/movies?genre=ужасы&limit=100
 
 ### Оценки первого фильма
 GET {{base}}/api/movies/1/ratings
+
+### Регистрация
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "username": "choom", "password": "notcookies" }
+
+### Я
+GET {{base}}/auth/me
+Authorization: Basic choom:notcookies
+
+### Создать без входа
+POST {{base}}/api/movies
+Content-Type: application/json
+
+{ "title": "Фильм", "year": 2000, "genre": "драма" }
+
+### Создать со входом
+POST {{base}}/api/movies
+Authorization: Basic alice:secret123
+Content-Type: application/json
+
+{ "title": "Фильм", "year": 2000, "genre": "драма" }

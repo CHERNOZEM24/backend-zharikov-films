@@ -6,6 +6,14 @@ from drf_spectacular.utils import extend_schema
 from .models import Movie, Rating
 from django.db import transaction
 from django.db.models import Avg, Count, F
+from django.conf import settings
+from django.http import FileResponse
+
+def index(request):
+    return FileResponse(
+        open(settings.BASE_DIR / "frontend" / "index.html", "rb"),
+        content_type="text/html; charset=utf-8",
+    )
 
 def health(request):
     return JsonResponse({"status": "ok"})
