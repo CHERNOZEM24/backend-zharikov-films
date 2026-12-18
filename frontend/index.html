@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Каталог фильмов</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <h1>Каталог фильмов</h1>
+  <div id="error"></div>
+
+  <form id="login-form">
+    <input id="username" placeholder="Логин" required>
+    <input id="password" type="password" placeholder="Пароль" required>
+    <button type="submit">Войти</button>
+    <button type="button" id="register">Зарегистрироваться</button>
+  </form>
+
+  <div id="user" hidden>
+    <span id="whoami"></span>
+    <button id="logout">Выйти</button>
+  </div>
+
+  <form id="movie-form" hidden>
+    <h2 id="form-title">Добавить фильм</h2>
+    <input id="title" placeholder="Название" required>
+    <input id="year" type="number" placeholder="Год" required>
+    <input id="genre" placeholder="Жанр" required>
+    <button type="submit" id="form-submit">Добавить</button>
+    <button type="button" id="form-cancel" hidden>Отмена</button>
+  </form>
+
+  <section id="list-view">
+    <h2>Фильмы</h2>
+    <ul id="list"></ul>
+  </section>
+
+  <section id="detail-view" hidden>
+    <a href="#">← К списку</a>
+    <h2 id="detail-title"></h2>
+    <p id="detail-meta"></p>
+    <h3>Оценки</h3>
+    <ul id="ratings"></ul>
+    <form id="rating-form" hidden>
+      <h3>Оценить фильм</h3>
+      <input id="viewer" placeholder="Зритель" required>
+      <input id="score" type="number" min="1" max="10" placeholder="Оценка 1-10" required>
+      <input id="review" placeholder="Отзыв">
+      <button type="submit">Отправить</button>
+    </form>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+body { font-family: sans-serif; max-width: 640px; margin: 24px auto; padding: 0 12px; }
+#error { color: #b3261e; margin: 12px 0; }
+li { margin: 8px 0; }
+input { padding: 4px; }
+form { margin: 12px 0; }
