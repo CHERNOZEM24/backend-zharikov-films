@@ -8,12 +8,27 @@ from django.db import transaction
 from django.db.models import Avg, Count, F
 from django.conf import settings
 from django.http import FileResponse
+from django.views.decorators.csrf import ensure_csrf_cookie
 
+@ensure_csrf_cookie
 def index(request):
-    return FileResponse(
+    response = FileResponse(
         open(settings.BASE_DIR / "frontend" / "index.html", "rb"),
         content_type="text/html; charset=utf-8",
     )
+    response["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'"
+    )
+    return response
+
+
+def frontend_file(name, content_type):
+    def view(request):
+        return FileResponse(
+            open(settings.BASE_DIR / "frontend" / name, "rb"),
+            content_type=content_type,
+        )
+    return view
 
 def health(request):
     return JsonResponse({"status": "ok"})

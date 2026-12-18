@@ -3,12 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Каталог фильмов</title>
-<style>
-  body { font-family: sans-serif; max-width: 640px; margin: 24px auto; padding: 0 12px; }
-  #error { color: #b3261e; margin: 12px 0; }
-  li { margin: 8px 0; }
-  input { padding: 4px; }
-</style>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <h1>Каталог фильмов</h1>
@@ -26,134 +21,35 @@
     <button id="logout">Выйти</button>
   </div>
 
-  <form id="create-form" hidden>
-    <h2>Добавить фильм</h2>
+  <form id="movie-form" hidden>
+    <h2 id="form-title">Добавить фильм</h2>
     <input id="title" placeholder="Название" required>
     <input id="year" type="number" placeholder="Год" required>
     <input id="genre" placeholder="Жанр" required>
-    <button type="submit">Добавить</button>
+    <button type="submit" id="form-submit">Добавить</button>
+    <button type="button" id="form-cancel" hidden>Отмена</button>
   </form>
 
-  <h2>Фильмы</h2>
-  <ul id="list"></ul>
+  <section id="list-view">
+    <h2>Фильмы</h2>
+    <ul id="list"></ul>
+  </section>
 
-<script>
-  let authHeader = null;
-  let myId = null;
+  <section id="detail-view" hidden>
+    <a href="#">← К списку</a>
+    <h2 id="detail-title"></h2>
+    <p id="detail-meta"></p>
+    <h3>Оценки</h3>
+    <ul id="ratings"></ul>
+    <form id="rating-form" hidden>
+      <h3>Оценить фильм</h3>
+      <input id="viewer" placeholder="Зритель" required>
+      <input id="score" type="number" min="1" max="10" placeholder="Оценка 1-10" required>
+      <input id="review" placeholder="Отзыв">
+      <button type="submit">Отправить</button>
+    </form>
+  </section>
 
-  const $ = (id) => document.getElementById(id);
-
-  // Понятный текст для каждого кода ответа
-  function errorText(status, data) {
-    if (status === 400) return "Неверные данные: " + data.error + " (поле: " + data.field + ")";
-    if (status === 401) return "Нужно войти: логин или пароль неверны";
-    if (status === 403) return "Это чужая запись, её нельзя менять";
-    if (status === 404) return "Не найдено";
-    if (status === 409) return data.error;
-    return "Ошибка сервера (" + status + ")";
-  }
-
-  async function request(url, method = "GET", body = null) {
-    const headers = { "Content-Type": "application/json" };
-    if (authHeader) headers.Authorization = authHeader;
-    const response = await fetch(url, {
-      method: method,
-      headers: headers,
-      body: body ? JSON.stringify(body) : null,
-    });
-    if (response.status === 204) return null;
-    const data = await response.json();
-    if (!response.ok) throw new Error(errorText(response.status, data));
-    return data;
-  }
-
-  async function run(action) {
-    $("error").textContent = "";
-    try {
-      await action();
-    } catch (e) {
-      $("error").textContent = e.message;
-    }
-  }
-
-  function showLoggedIn(username) {
-    $("login-form").hidden = true;
-    $("user").hidden = false;
-    $("create-form").hidden = false;
-    $("whoami").textContent = "Вы вошли как " + username;
-  }
-
-  function showLoggedOut() {
-    authHeader = null;
-    myId = null;
-    $("login-form").hidden = false;
-    $("user").hidden = true;
-    $("create-form").hidden = true;
-  }
-
-  async function loadList() {
-    const movies = await request("/api/movies?limit=50");
-    $("list").replaceChildren();
-    for (const movie of movies) {
-      const li = document.createElement("li");
-      li.textContent = movie.title + " (" + movie.year + ", " + movie.genre + ") ";
-      if (movie.owner_id === myId) {
-        const button = document.createElement("button");
-        button.textContent = "Удалить";
-        button.onclick = () => run(async () => {
-          await request("/api/movies/" + movie.id, "DELETE");
-          await loadList();
-        });
-        li.append(button);
-      }
-      $("list").append(li);
-    }
-  }
-
-  async function login(username, password) {
-    authHeader = "Basic " + btoa(unescape(encodeURIComponent(username + ":" + password)));
-    try {
-      const me = await request("/auth/me");
-      myId = me.id;
-      showLoggedIn(me.username);
-    } catch (e) {
-      authHeader = null;
-      throw e;
-    }
-    await loadList();
-  }
-
-  $("login-form").onsubmit = (event) => {
-    event.preventDefault();
-    run(() => login($("username").value, $("password").value));
-  };
-
-  $("register").onclick = () => run(async () => {
-    const username = $("username").value;
-    const password = $("password").value;
-    await request("/auth/register", "POST", { username: username, password: password });
-    await login(username, password);
-  });
-
-  $("logout").onclick = () => {
-    showLoggedOut();
-    run(loadList);
-  };
-
-  $("create-form").onsubmit = (event) => {
-    event.preventDefault();
-    run(async () => {
-      await request("/api/movies", "POST", {
-        title: $("title").value,
-        year: Number($("year").value),
-        genre: $("genre").value,
-      });
-      $("create-form").reset();
-      await loadList();
-    });
-  };
-
-  run(loadList);
-</script>
+  <script src="/app.js"></script>
 </body>
 </html>

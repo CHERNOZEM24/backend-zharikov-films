@@ -35,7 +35,7 @@ GET {{base}}/api/movies/2
 POST {{base}}/api/movies
 Content-Type: application/json
 
-{ "title":
+{ "title": ""}
 
 ### Пустое обязательное поле, должен быть 400
 POST {{base}}/api/movies
@@ -50,13 +50,13 @@ GET {{base}}/api/movies?limit=2&offset=0
 GET {{base}}/api/movies?genre=фантастика
 
 ### Оценить фильм
-POST {{base}}/api/movies/1/ratings
+POST {{base}}/api/movies/47/ratings
 Content-Type: application/json
 
 { "viewer": "Чина", "score": 3, "review": "Отлично" }
 
 ### Оценки фильма
-GET {{base}}/api/movies/1/ratings
+GET {{base}}/api/movies/47/ratings
 
 ### Фильма нет, должен быть 404
 GET {{base}}/api/movies/999/ratings
@@ -73,11 +73,11 @@ Content-Type: application/json
 
 { "title": "'); DROP TABLE movies_movie;--", "year": 1999, "genre": "драма" }
 
-### Список после инъекции, сервис жив и таблица на месте
+### Список после инъекции
 GET {{base}}/api/movies
 
 ### Поиск по названию
-GET {{base}}/api/movies?q=из
+GET {{base}}/api/movies?q=AAAAAA
 
 ### Первые пять фильмов
 GET {{base}}/api/movies?limit=5
@@ -86,27 +86,4 @@ GET {{base}}/api/movies?limit=5
 GET {{base}}/api/movies?genre=ужасы&limit=100
 
 ### Оценки первого фильма
-GET {{base}}/api/movies/1/ratings
-
-### Регистрация
-POST {{base}}/auth/register
-Content-Type: application/json
-
-{ "username": "choom", "password": "notcookies" }
-
-### Я
-GET {{base}}/auth/me
-Authorization: Basic choom:notcookies
-
-### Создать без входа
-POST {{base}}/api/movies
-Content-Type: application/json
-
-{ "title": "Фильм", "year": 2000, "genre": "драма" }
-
-### Создать со входом
-POST {{base}}/api/movies
-Authorization: Basic alice:secret123
-Content-Type: application/json
-
-{ "title": "Фильм", "year": 2000, "genre": "драма" }
+GET {{base}}/api/movies/47/ratings

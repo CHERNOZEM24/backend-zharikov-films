@@ -1,11 +1,13 @@
 from django.contrib import admin
 from django.urls import path
-from movies.views import health, MovieList, MovieMethods, RatingList, MovieStats, index
+from movies.views import health, MovieList, MovieMethods, RatingList, MovieStats, index, frontend_file
 from drf_spectacular.views import SpectacularJSONAPIView, SpectacularSwaggerView
-from movies.auth import Register, Me
+from movies.auth_views import Register, Me, SessionLogin, SessionLogout
 
 urlpatterns = [
     path("", index),
+    path("app.js", frontend_file("app.js", "text/javascript; charset=utf-8")),
+    path("style.css", frontend_file("style.css", "text/css; charset=utf-8")),
     path('admin/', admin.site.urls),
     path('health', health),
     path('api/movies', MovieList.as_view()),
@@ -17,4 +19,6 @@ urlpatterns = [
     path("api/movies/<str:movie_id>", MovieMethods.as_view()),
     path("auth/register", Register.as_view()),
     path("auth/me", Me.as_view()),
+    path("auth/session", SessionLogin.as_view()),
+    path("auth/logout", SessionLogout.as_view()),
 ]
