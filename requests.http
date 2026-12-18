@@ -87,3 +87,6 @@ GET {{base}}/api/movies?genre=ужасы&limit=100
 
 ### Оценки первого фильма
 GET {{base}}/api/movies/47/ratings
+
+### Сводка репортов
+GET {{base}}/api/movies/1/report

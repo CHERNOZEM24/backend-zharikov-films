@@ -9,6 +9,12 @@ from django.db.models import Avg, Count, F
 from django.conf import settings
 from django.http import FileResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
+import json
+import os
+import urllib.error
+import urllib.request
+
+REPORTS_URL = os.environ.get("REPORTS_URL", "http://reports:8001")
 
 @ensure_csrf_cookie
 def index(request):
@@ -143,3 +149,22 @@ class MovieStats(APIView):
             for r in rows
         ]
         return Response(data)
+
+class MovieReport(APIView):
+    def get(self, request, movie_id):
+        movie = find_movie(movie_id)
+        if movie is None:
+            return not_found()
+        scores = list(movie.ratings.values_list("score", flat=True))
+        req = urllib.request.Request(
+            REPORTS_URL + "/summary",
+            data=json.dumps({"scores": scores}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=2) as resp:
+                summary = json.loads(resp.read())
+        except (urllib.error.URLError, OSError):
+            return Response({"error": "Сервис отчётов недоступен", "field": None}, status=503)
+        return Response({"movie_id": movie.id, "title": movie.title, **summary})

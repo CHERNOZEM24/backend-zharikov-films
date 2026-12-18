@@ -39,8 +39,17 @@
 
 "frontend_url": "http://localhost:8000/",
 
-"cookie": { "login_path": "/auth/session" }
+"cookie": { "login_path": "/auth/session" },
+
+"compose_service": "backend",
+"second_service": {
+  "name": "reports",
+  "trigger": { "method": "GET", "path": "/api/movies/{id}/report" },
+  "expect_when_down": [502, 503, 504]
+}
 
 }
+
+
 
 

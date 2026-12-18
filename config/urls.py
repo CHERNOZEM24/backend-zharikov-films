@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path
-from movies.views import health, MovieList, MovieMethods, RatingList, MovieStats, index, frontend_file
+from movies.views import health, MovieList, MovieMethods, RatingList, MovieStats, index, frontend_file, MovieReport
 from drf_spectacular.views import SpectacularJSONAPIView, SpectacularSwaggerView
 from movies.auth_views import Register, Me, SessionLogin, SessionLogout
 
@@ -21,4 +21,5 @@ urlpatterns = [
     path("auth/me", Me.as_view()),
     path("auth/session", SessionLogin.as_view()),
     path("auth/logout", SessionLogout.as_view()),
+    path("api/movies/<str:movie_id>/report", MovieReport.as_view()),
 ]
