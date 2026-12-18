@@ -13,8 +13,13 @@ import json
 import os
 import urllib.error
 import urllib.request
+import redis
 
 REPORTS_URL = os.environ.get("REPORTS_URL", "http://reports:8001")
+
+REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379/0")
+STATS_CACHE_KEY = "cache:movies:stats"
+EVENTS_CHANNEL = "movies_events"
 
 @ensure_csrf_cookie
 def index(request):
@@ -62,6 +67,13 @@ class MovieList(APIView):
         serializer = MovieSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         movie = Movie.objects.create(owner=request.user, **serializer.validated_data)      
+        invalidate_cache()
+        publish_event("movie.created", {
+            "id": movie.id,
+            "title": movie.title,
+            "genre": movie.genre,
+            "year": movie.year,
+        })
         return Response(MovieSerializer(movie).data, status=201)
 
 def find_movie(movie_id):
@@ -92,7 +104,13 @@ class MovieMethods(APIView):
         for field, value in serializer.validated_data.items():
             setattr(movie, field, value)
         movie.save()
-        return Response(MovieSerializer(movie).data)
+        invalidate_cache()
+        publish_event("movie.created", {
+            "id": movie.id,
+            "title": movie.title,
+            "genre": movie.genre,
+            "year": movie.year,
+        })
 
     @extend_schema(responses={204: None})
     def delete(self, request, movie_id):
@@ -101,7 +119,8 @@ class MovieMethods(APIView):
             return not_found()
         self.check_object_permissions(request, movie)
         movie.delete()
-        return Response(status=204)
+        invalidate_cache()
+        publish_event("movie.deleted", {"id": int(movie_id)})
 
 class RatingList(APIView):
     def get(self, request, movie_id):
@@ -128,11 +147,21 @@ class RatingList(APIView):
                 )
             rating = Rating.objects.create(movie=movie, **data)
 
-        return Response(RatingSerializer(rating).data, status=201)
+        invalidate_cache()
+        publish_event("rating.created", {"movie_id": movie.id, "viewer": rating.viewer, "score": rating.score})
 
 class MovieStats(APIView):
     @extend_schema(responses={200: dict})
     def get(self, request):
+        r = get_redis()
+        if r:
+            try:
+                cached = r.get(STATS_CACHE_KEY)
+                if cached is not None:
+                    return Response(json.loads(cached), headers={"X-Cache": "HIT"})
+            except Exception:
+                pass
+
         rows = (
             Movie.objects
             .annotate(avg_score=Avg("ratings__score"), ratings_count=Count("ratings"))
@@ -141,14 +170,22 @@ class MovieStats(APIView):
         )
         data = [
             {
-                "id": r["id"],
-                "title": r["title"],
-                "avg_score": round(r["avg_score"], 2) if r["avg_score"] is not None else None,
-                "ratings_count": r["ratings_count"],
+                "id": r_item["id"],
+                "title": r_item["title"],
+                "avg_score": round(r_item["avg_score"], 2) if r_item["avg_score"] is not None else None,
+                "ratings_count": r_item["ratings_count"],
             }
-            for r in rows
+            for r_item in rows
         ]
-        return Response(data)
+
+        if r:
+            try:
+                r.setex(STATS_CACHE_KEY, 60, json.dumps(data, ensure_ascii=False))
+            except Exception:
+                pass
+
+        return Response(data, headers={"X-Cache": "MISS"})
+
 
 class MovieReport(APIView):
     def get(self, request, movie_id):
@@ -168,3 +205,28 @@ class MovieReport(APIView):
         except (urllib.error.URLError, OSError):
             return Response({"error": "Сервис отчётов недоступен", "field": None}, status=503)
         return Response({"movie_id": movie.id, "title": movie.title, **summary})
+    
+def get_redis():
+    try:
+        return redis.Redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=1)
+    except Exception:
+        return None
+
+
+def invalidate_cache():
+    r = get_redis()
+    if r:
+        try:
+            r.delete(STATS_CACHE_KEY)
+        except Exception:
+            pass
+
+
+def publish_event(event_type, payload):
+    r = get_redis()
+    if r:
+        try:
+            message = json.dumps({"event": event_type, **payload})
+            r.rpush(EVENTS_CHANNEL, message)
+        except Exception:
+            pass
